@@ -1,6 +1,6 @@
 import { type SelectionRange } from "../types"
 import { clamp, formatClipTimeWithFrame } from "../utils/time"
-import { getDuration, getTimelineBounds, isAdShowing } from "../utils/youtube"
+import { getTimelineBounds, getTimelineRange, isAdShowing, type TimelineRange } from "../utils/youtube"
 import { VideoFrameRateDetector } from "./frameDetector"
 import { PlayerOverlayView } from "./playerOverlayView"
 import {
@@ -38,6 +38,7 @@ export class TimelineTrimmer {
     private hoverSyncStartTime = 0
     private observedHoverPlayer: HTMLElement | null = null
     private timelineWidth = 0
+    private lastRenderedRange: TimelineRange | null = null
     private isProgrammaticSeek = false
     private programmaticSeekToken = 0
     private programmaticSeekTimer: ReturnType<typeof setTimeout> | null = null
@@ -116,8 +117,12 @@ export class TimelineTrimmer {
         this.render()
     }
 
+    private getTimelineRange(): TimelineRange {
+        return getTimelineRange(this.view.playerElement, this.video)
+    }
+
     createDefaultRange(): SelectionRange {
-        return calculateDefaultRange(this.video.currentTime, getDuration(this.video))
+        return calculateDefaultRange(this.video.currentTime, this.getTimelineRange())
     }
 
     getFrameDuration(): number {
@@ -315,7 +320,7 @@ export class TimelineTrimmer {
             currentRange: this.selection,
             anchor: this.activeAnchor,
             targetTime,
-            duration: getDuration(this.video),
+            timelineRange: this.getTimelineRange(),
             threshold
         })
 
@@ -329,12 +334,13 @@ export class TimelineTrimmer {
         this.renderProgress()
     }
 
-    private updateSelectionTrack(duration: number, width: number): void {
-        if (!this.selection || !duration || width <= 0) return
+    private updateSelectionTrack(range: TimelineRange, width: number): void {
+        if (!this.selection || range.end <= range.start || width <= 0) return
 
         this.updateAnchorTimeLabels()
 
-        const geometry = calculateSelectionTrackGeometry(this.selection, duration, width)
+        this.lastRenderedRange = range
+        const geometry = calculateSelectionTrackGeometry(this.selection, range, width)
         this.view.rangeSelection.style.left = `${geometry.left}px`
         this.view.rangeSelection.style.width = `${geometry.width}px`
         this.renderProgress()
@@ -361,16 +367,32 @@ export class TimelineTrimmer {
             return
         }
 
+        const range = this.getTimelineRange()
+        const rangeChanged =
+            this.lastRenderedRange === null ||
+            range.start !== this.lastRenderedRange.start ||
+            range.end !== this.lastRenderedRange.end
+
         if (!this.activeAnchor) {
+            if (rangeChanged && range.end > range.start) {
+                if (this.timelineWidth > 0) {
+                    this.updateSelectionTrack(range, this.timelineWidth)
+                } else {
+                    this.render()
+                }
+                return
+            }
             this.renderProgress()
             return
         }
 
-        if (this.applyAnchorTime(this.video.currentTime, 0.01) !== null) {
-            this.callbacks.onSelectionChange?.()
-            const duration = getDuration(this.video)
-            if (this.timelineWidth > 0 && duration > 0) {
-                this.updateSelectionTrack(duration, this.timelineWidth)
+        const updated = this.applyAnchorTime(this.video.currentTime, 0.01) !== null
+        if (updated || rangeChanged) {
+            if (updated) {
+                this.callbacks.onSelectionChange?.()
+            }
+            if (this.timelineWidth > 0 && range.end > range.start) {
+                this.updateSelectionTrack(range, this.timelineWidth)
             } else {
                 this.render()
             }
@@ -494,8 +516,9 @@ export class TimelineTrimmer {
     render(): void {
         if (this.isDisposed) return
 
-        const duration = getDuration(this.video)
-        const hasSelection = Boolean(this.selection && duration)
+        const range = this.getTimelineRange()
+        const span = range.end - range.start
+        const hasSelection = Boolean(this.selection && span > 0)
         const hasActiveClip = this.callbacks.getHasActiveClip()
         const player = this.view.playerElement
 
@@ -503,6 +526,7 @@ export class TimelineTrimmer {
 
         if (!hasSelection || !this.selection) {
             this.timelineWidth = 0
+            this.lastRenderedRange = null
             this.stopPlaybackSync()
             this.stopHoverSync()
             this.view.rangeWrap.classList.remove("visible")
@@ -511,8 +535,8 @@ export class TimelineTrimmer {
 
         this.updateAnchorTimeLabels()
 
-        const startRatio = clamp(this.selection.start / duration, 0, 1)
-        const endRatio = clamp(this.selection.end / duration, 0, 1)
+        const startRatio = clamp((this.selection.start - range.start) / span, 0, 1)
+        const endRatio = clamp((this.selection.end - range.start) / span, 0, 1)
         const timelineWidth = this.updateOverlayPosition(player, startRatio, endRatio)
 
         if (player.isConnected && timelineWidth <= 0) {
@@ -522,7 +546,7 @@ export class TimelineTrimmer {
         }
 
         this.timelineWidth = timelineWidth
-        this.updateSelectionTrack(duration, timelineWidth)
+        this.updateSelectionTrack(range, timelineWidth)
         this.view.rangeWrap.classList.add("visible")
 
         if (!this.video.paused) {

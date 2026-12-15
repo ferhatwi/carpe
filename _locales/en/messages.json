@@ -107,15 +107,15 @@
     "message": "Settings",
     "description": "Main heading on the Settings page"
   },
-  "cloudSyncHeading": {
-    "message": "Cloud Sync",
+  "chromeSyncHeading": {
+    "message": "Chrome Sync",
     "description": "Section heading for Chrome Sync settings"
   },
-  "cloudSyncDesc": {
+  "chromeSyncDesc": {
     "message": "Synchronizes clips across Chrome browsers signed into your Google account using Chrome Sync (up to ~250 clips). All clips are always saved locally first.",
     "description": "Description explaining how Chrome Sync works"
   },
-  "cloudSyncAccountNote": {
+  "chromeSyncAccountNote": {
     "message": "Cross-device sync requires Chrome Sync with Extensions enabled in your Google account.",
     "description": "Note explaining browser sync account requirement"
   },
@@ -200,7 +200,7 @@
     "description": "Section heading for JSON/Markdown export and import"
   },
   "backupDesc": {
-    "message": "Download your entire clip library as a JSON file or Markdown notes, or restore from a previous backup.",
+    "message": "Download your clip library as a full JSON backup or Markdown notes, or restore from a file. Always export a JSON backup before removing or reinstalling the extension.",
     "description": "Description of the Backup & Data Export section"
   },
   "exportJsonBtn": {

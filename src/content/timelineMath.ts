@@ -1,5 +1,6 @@
 import { type SelectionRange } from "../types"
 import { clamp } from "../utils/time"
+import { type TimelineRange } from "../utils/youtube"
 
 export const MIN_CLIP_DURATION = 2
 export const DEFAULT_RANGE_SECONDS = 10
@@ -26,19 +27,25 @@ export function snapFrameDuration(fps: number): number | null {
     return closestRate !== null ? 1 / closestRate : null
 }
 
+function normalizeTimelineRange(durationOrRange: number | TimelineRange): TimelineRange {
+    return typeof durationOrRange === "number" ? { start: 0, end: durationOrRange } : durationOrRange
+}
+
 /**
  * Calculates a default selection range from the current video playhead.
  */
-export function calculateDefaultRange(currentTime: number, duration: number): SelectionRange {
-    if (!duration || duration <= 0) {
+export function calculateDefaultRange(currentTime: number, durationOrRange: number | TimelineRange): SelectionRange {
+    const range = normalizeTimelineRange(durationOrRange)
+    const span = range.end - range.start
+    if (!Number.isFinite(span) || span <= 0) {
         return { start: 0, end: 0 }
     }
-    if (duration <= MIN_CLIP_DURATION) {
-        return { start: 0, end: duration }
+    if (span <= MIN_CLIP_DURATION) {
+        return { start: range.start, end: range.end }
     }
-    const maxStart = duration - MIN_CLIP_DURATION
-    const start = clamp(currentTime, 0, maxStart)
-    const preferredEnd = Math.min(duration, start + DEFAULT_RANGE_SECONDS)
+    const maxStart = range.end - MIN_CLIP_DURATION
+    const start = clamp(currentTime, range.start, maxStart)
+    const preferredEnd = Math.min(range.end, start + DEFAULT_RANGE_SECONDS)
     return { start, end: preferredEnd }
 }
 
@@ -46,7 +53,8 @@ export interface AnchorAdjustmentParams {
     currentRange: SelectionRange
     anchor: "start" | "end"
     targetTime: number
-    duration: number
+    duration?: number
+    timelineRange?: TimelineRange
     threshold?: number
 }
 
@@ -60,16 +68,19 @@ export interface AnchorAdjustmentResult {
  * Returns null if the change is within the threshold.
  */
 export function calculateAnchorAdjustment(params: AnchorAdjustmentParams): AnchorAdjustmentResult | null {
-    const { currentRange, anchor, targetTime, duration, threshold = 0 } = params
-    const maxDuration = duration > 0 ? duration : Infinity
-    const minSpan = duration > 0 ? Math.min(MIN_CLIP_DURATION, duration) : MIN_CLIP_DURATION
+    const { currentRange, anchor, targetTime, duration, timelineRange, threshold = 0 } = params
+    const minTime = timelineRange ? timelineRange.start : 0
+    const rawEnd = timelineRange ? timelineRange.end : (duration ?? 0)
+    const maxTime = rawEnd > minTime ? rawEnd : Infinity
+    const span = rawEnd > minTime ? rawEnd - minTime : 0
+    const minSpan = span > 0 ? Math.min(MIN_CLIP_DURATION, span) : MIN_CLIP_DURATION
 
     if (anchor === "start") {
-        const maxStart = Math.max(0, maxDuration - minSpan)
-        const nextStart = clamp(targetTime, 0, maxStart)
+        const maxStart = Math.max(minTime, maxTime - minSpan)
+        const nextStart = clamp(targetTime, minTime, maxStart)
         if (Math.abs(currentRange.start - nextStart) > threshold) {
             const nextEnd =
-                currentRange.end < nextStart + minSpan ? Math.min(maxDuration, nextStart + minSpan) : currentRange.end
+                currentRange.end < nextStart + minSpan ? Math.min(maxTime, nextStart + minSpan) : currentRange.end
             return {
                 nextRange: { start: nextStart, end: nextEnd },
                 updatedTime: nextStart
@@ -78,9 +89,11 @@ export function calculateAnchorAdjustment(params: AnchorAdjustmentParams): Ancho
         return null
     }
 
-    const nextEnd = clamp(targetTime, minSpan, maxDuration)
+    const minEnd = Number.isFinite(maxTime) ? Math.min(maxTime, minTime + minSpan) : minTime + minSpan
+    const nextEnd = clamp(targetTime, minEnd, maxTime)
     if (Math.abs(currentRange.end - nextEnd) > threshold) {
-        const nextStart = currentRange.start > nextEnd - minSpan ? Math.max(0, nextEnd - minSpan) : currentRange.start
+        const nextStart =
+            currentRange.start > nextEnd - minSpan ? Math.max(minTime, nextEnd - minSpan) : currentRange.start
         return {
             nextRange: { start: nextStart, end: nextEnd },
             updatedTime: nextEnd
@@ -127,15 +140,17 @@ export interface TrackGeometry {
  */
 export function calculateSelectionTrackGeometry(
     selection: SelectionRange,
-    duration: number,
+    durationOrRange: number | TimelineRange,
     timelineWidth: number,
     minWidthPx = MIN_SELECTION_WIDTH_PX
 ): TrackGeometry {
-    if (!duration || duration <= 0 || timelineWidth <= 0) {
+    const range = normalizeTimelineRange(durationOrRange)
+    const span = range.end - range.start
+    if (!Number.isFinite(span) || span <= 0 || timelineWidth <= 0) {
         return { left: 0, width: 0 }
     }
-    const startRatio = clamp(selection.start / duration, 0, 1)
-    const endRatio = clamp(selection.end / duration, 0, 1)
+    const startRatio = clamp((selection.start - range.start) / span, 0, 1)
+    const endRatio = clamp((selection.end - range.start) / span, 0, 1)
     const startPosition = startRatio * timelineWidth
     const endPosition = endRatio * timelineWidth
     const minWidth = Math.min(minWidthPx, timelineWidth)

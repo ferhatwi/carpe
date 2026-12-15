@@ -161,3 +161,27 @@ test("calculateTimelineOverlayBounds calculates overlay offsets relative to root
     assert.equal(overlay.top, 500 - 50 - 16 - 6) // 428
     assert.equal(overlay.height, 520 - 50 - 428) // 42
 })
+
+test("timeline math supports non-zero-start livestream TimelineRange", () => {
+    const liveRange = { start: 1000, end: 2000 }
+
+    const defaultRange = calculateDefaultRange(1995, liveRange)
+    assert.deepEqual(defaultRange, { start: 1995, end: 2000 })
+
+    const clampedStart = calculateDefaultRange(500, liveRange)
+    assert.deepEqual(clampedStart, { start: 1000, end: 1010 })
+
+    const geo = calculateSelectionTrackGeometry({ start: 1250, end: 1750 }, liveRange, 1000)
+    assert.equal(geo.left, 250)
+    assert.equal(geo.width, 500)
+
+    const adjusted = calculateAnchorAdjustment({
+        currentRange: { start: 1250, end: 1750 },
+        anchor: "start",
+        targetTime: 900,
+        timelineRange: liveRange
+    })
+    assert.ok(adjusted)
+    assert.deepEqual(adjusted.nextRange, { start: 1000, end: 1750 })
+    assert.equal(adjusted.updatedTime, 1000)
+})

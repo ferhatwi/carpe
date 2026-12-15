@@ -1,6 +1,6 @@
 {
   "name": "carpe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Frame-accurate YouTube clip vault. Save and replay moments right in the player. No video downloads. Local-first with Chrome Sync.",
   "license": "GPL-3.0-or-later",
   "repository": {

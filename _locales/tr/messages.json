@@ -83,13 +83,13 @@
   "settingsHeading": {
     "message": "Ayarlar"
   },
-  "cloudSyncHeading": {
-    "message": "Bulut Senkronizasyonu"
+  "chromeSyncHeading": {
+    "message": "Chrome Senkronizasyonu"
   },
-  "cloudSyncDesc": {
+  "chromeSyncDesc": {
     "message": "Chrome Senkronizasyonu ile Google hesabınızda oturum açmış Chrome tarayıcıları arasında klipleri eşitler (~250 klibe kadar). Tüm klipler her zaman önce yerel olarak kaydedilir."
   },
-  "cloudSyncAccountNote": {
+  "chromeSyncAccountNote": {
     "message": "Cihazlar arası senkronizasyon için Google hesabınızda Chrome Senkronizasyonu ve Uzantılar senkronizasyonunun açık olması gerekir."
   },
   "enableSyncLabel": {
@@ -156,7 +156,7 @@
     "message": "Yedekleme ve Veri Dışa Aktarma"
   },
   "backupDesc": {
-    "message": "Tüm klip kitaplığınızı JSON dosyası veya Markdown notları olarak indirin ya da önceki bir yedekten geri yükleyin."
+    "message": "Klip kitaplığınızı tam bir JSON yedeği veya Markdown notları olarak indirin ya da bir yedekten geri yükleyin. Uzantıyı kaldırmadan veya yeniden yüklemeden önce daima JSON yedeği alın."
   },
   "exportJsonBtn": {
     "message": "JSON Dışa Aktar (Tam Yedek)"

@@ -9,7 +9,7 @@ import {
 } from "../storage/index"
 import { type ActiveClip, type Clip, LOCAL_CLIP_PREFIX, SYNC_SETTINGS_KEY } from "../types"
 import { isContextInvalidatedError, isExtensionContextValid } from "../utils/extension"
-import { getDuration, isAdShowing } from "../utils/youtube"
+import { getTimelineRange, isAdShowing } from "../utils/youtube"
 import { buildClipRecord, getSaveSuccessToast, handleSyncQuotaExceededToast } from "./clipOperations"
 import { ClipPlaybackController } from "./clipPlaybackController"
 import { ClipShelf } from "./clipShelf"
@@ -172,7 +172,8 @@ export class VideoSession {
             this.view.showToast(t("toastAdsClipBlocked"))
             return
         }
-        if (getDuration(this.video) <= 0) {
+        const range = getTimelineRange(this.view.playerElement, this.video)
+        if (range.end - range.start <= 0) {
             this.view.showToast(t("toastVideoNotReady"))
             return
         }

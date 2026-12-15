@@ -124,8 +124,41 @@ export function getVideoTitle(): string {
     return sanitizeTitle(document.title)
 }
 
+export interface TimelineRange {
+    start: number
+    end: number
+}
+
 export function getDuration(video: HTMLVideoElement): number {
     return Number.isFinite(video.duration) ? video.duration : 0
+}
+
+/**
+ * Returns the [start, end] time range represented by YouTube's progress bar.
+ * On livestreams, video.duration is often padded (e.g. 3600s) or Infinity while
+ * .ytp-progress-bar's aria-valuemin/aria-valuemax track the actual DVR window.
+ */
+export function getTimelineRange(player: Element, video: HTMLVideoElement): TimelineRange {
+    const videoDuration = getDuration(video)
+    const progressBar = player.querySelector<HTMLElement>(".ytp-progress-bar")
+
+    if (progressBar) {
+        const minAttr = progressBar.getAttribute("aria-valuemin")
+        const maxAttr = progressBar.getAttribute("aria-valuemax")
+        if (minAttr !== null && maxAttr !== null && minAttr.trim() !== "" && maxAttr.trim() !== "") {
+            const min = Number(minAttr)
+            const max = Number(maxAttr)
+            if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
+                // On VODs, aria-valuemax is rounded to integer seconds; keep exact video.duration when they match.
+                if (min === 0 && videoDuration > 0 && Math.abs(videoDuration - max) <= 2) {
+                    return { start: 0, end: videoDuration }
+                }
+                return { start: min, end: max }
+            }
+        }
+    }
+
+    return { start: 0, end: videoDuration }
 }
 
 export function isAdShowing(player: HTMLElement): boolean {
