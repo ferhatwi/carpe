@@ -253,6 +253,12 @@ export class VideoSession {
         this.isMutatingClip = true
         this.view.deleteButton.disabled = true
         try {
+            const clip = await getClip(targetId)
+            if (this.isDisposed || !clip) return
+            const cleanTitle = clip.title || t("untitledClip")
+            if (!confirm(t("deleteClipConfirm", [cleanTitle])) || this.isDisposed) {
+                return
+            }
             await deleteClip(targetId)
             if (this.isDisposed) return
             if (this.activeClip?.id === targetId) {
