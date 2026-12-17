@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Carpe - YouTube için Klip Arşivi"
+    "message": "Carpe - YouTube Klip, Zaman Damgası ve A-B Döngü"
   },
   "extDescription": {
-    "message": "Kare hassasiyetinde YouTube klip arşivi. Anları doğrudan oynatıcı üzerinde kaydedin ve tekrar oynatın. Video indirme gerektirmez. Chrome Senkronizasyonu ile önce yerel."
+    "message": "YouTube anlarını oynatıcıda kaydedin, A-B döngüye alın. Kare hassasiyetinde zaman damgaları, Markdown dışa aktarma, indirme yok."
   },
   "ariaOpenNavMenu": {
     "message": "Gezinme menüsünü genişlet"

@@ -1,6 +1,6 @@
 # Carpe
 
-> **Frame-Accurate Clip Vault for YouTube** — Trim, save, and replay exact YouTube moments directly inside the player. Zero video downloads, local-first storage, and automatic Chrome Sync.
+> **YouTube Clip, Timestamp & A-B Loop Extension** — Save, bookmark, and loop exact YouTube moments directly inside the player. No video downloads, local-first storage, and optional Chrome Sync.
 
 ![Carpe frame-accurate clip trimmer inside the YouTube player](hero.png)
 
@@ -8,23 +8,28 @@
 
 ## Highlights
 
-- **Frame-Accurate In-Player Trimming:** Detects the active video's frame rate (e.g., 24, 30, or 60 fps) via `requestVideoFrameCallback`, shows live `MM:SS:FF` frame timecodes right in YouTube's control bar, and lets you dial in exact start and end frames.
-- **Exact Boundary Replay & Auto-Pause:** Clicking any saved clip jumps straight to the start point, handles mid-roll/pre-roll ads cleanly, and automatically pauses when the clip ends—no autoplay overflow or post-clip distractions.
-- **Zero Video Downloads:** Saves lightweight clip ranges rather than bloated video files, keeping clipping instant and your disk clean.
-- **Local-First Vault with Chrome Sync:** Every clip is saved locally first (`chrome.storage.local` with unlimited local storage) and synced automatically across your signed-in Chrome browsers via Chrome Sync (`chrome.storage.sync`, up to ~250 clips; can be toggled off anytime). Built-in tombstone tracking, conflict resolution, and one-click cloud archiving keep sync healthy even at quota limits.
-- **Portable Backups & Markdown Notes:** Export your entire clip library as a full JSON backup (with restore) or clean Markdown notes with clickable timestamp links ready for Obsidian, Notion, or Logseq.
-- **Private & Lightweight:** Zero analytics, zero tracking, zero external backends. Localized in English and Turkish.
+- **Frame-Accurate In-Player Trimming:** Detects the active video's frame rate (e.g., 24, 30, or 60 fps) via `requestVideoFrameCallback`, shows live `MM:SS:FF` timecodes right in YouTube's control bar, and lets you nudge exact start and end frames with keyboard shortcuts.
+- **Exact Replay, Auto-Pause & A-B Loop:** Click any saved clip to jump straight to its start point. Clips handle pre-roll/mid-roll ads cleanly and auto-pause at the end—or toggle the in-player loop button (and global Playback setting) to A-B loop the active clip on repeat.
+- **Zero Video Downloads:** Saves lightweight start/end timestamp ranges instead of video files, keeping clipping instant and your disk clean.
+- **Local-First with Chrome Sync:** Clips are stored locally first (`chrome.storage.local` with unlimited local storage) and synced across your signed-in Chrome browsers via Chrome Sync (`chrome.storage.sync`, up to ~250 clips; can be toggled off anytime). Includes tombstone tracking, conflict resolution, and one-click cloud archiving when near quota limits.
+- **JSON Backups & Markdown Notes:** Export your clip library as a full JSON backup (with restore) or clean Markdown notes with clickable timestamp links for Obsidian, Notion, or Logseq.
+- **Private & Lightweight:** No analytics, no tracking, no external servers. Available in English and Turkish.
 
 ---
 
 ## Clip Library & Settings
 
 ![Carpe Clip Library grid view](replay.png)
-![Carpe Settings view with Chrome Sync and JSON/Markdown export](settings.png)
+![Carpe Settings view with Playback loop toggle, Chrome Sync, and JSON/Markdown export](settings.png)
 
 ---
 
-## Trimmer Keyboard Shortcuts
+## In-Player Controls & Shortcuts
+
+- **Create Clip (Scissors icon):** Opens the trimmer on the YouTube timeline with live `MM:SS:FF` start/end timecodes, title input, **Save**, and **Cancel**.
+- **Active Clip Controls:** Selecting a saved clip above the scrubber reveals **Edit**, **Delete** (with confirmation), and **A-B Loop** buttons in the player bar. Toggling A-B Loop updates the global Playback setting and immediately restarts playback if the clip is paused at its end.
+
+### Trimmer Keyboard Shortcuts
 
 When creating or editing a clip in the YouTube player, adjust the active start/end anchor directly from your keyboard:
 

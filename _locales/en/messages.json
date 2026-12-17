@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "Carpe - Clip Vault for YouTube",
+    "message": "Carpe - YouTube Clip, Timestamp & A-B Loop",
     "description": "Extension name shown in Chrome Web Store and extension manager"
   },
   "extDescription": {
-    "message": "Frame-accurate YouTube clip vault. Save and replay moments right in the player. No video downloads. Local-first with Chrome Sync.",
+    "message": "Save, A-B loop, and bookmark exact YouTube moments in the player. Frame-accurate timestamps, Markdown export, zero downloads.",
     "description": "Short extension description shown in Chrome Web Store and extension manager"
   },
   "ariaOpenNavMenu": {
