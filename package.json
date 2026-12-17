@@ -1,7 +1,7 @@
 {
   "name": "carpe",
-  "version": "1.0.1",
-  "description": "Frame-accurate YouTube clip vault. Save and replay moments right in the player. No video downloads. Local-first with Chrome Sync.",
+  "version": "1.1.0",
+  "description": "Save, A-B loop, and bookmark exact YouTube moments in the player. Frame-accurate timestamps, Markdown export, zero downloads.",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
@@ -15,10 +15,14 @@
     "youtube",
     "chrome-extension",
     "video-clips",
+    "ab-loop",
+    "timestamps",
     "frame-accurate",
     "local-first",
     "chrome-sync",
-    "bookmarks"
+    "bookmarks",
+    "markdown",
+    "obsidian"
   ],
   "private": true,
   "type": "module",

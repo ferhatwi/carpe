@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- A-B clip looping with a persisted global Playback setting (`Loop clips automatically`) and an in-player loop toggle button.
+- Confirmation dialog before deleting the active clip from the YouTube player.
+
+### Changed
+
+- Updated Chrome Web Store title, short description, and README copy to highlight timestamps, A-B looping, and Markdown export.
+
+### Fixed
+
+- Blurred trimmer anchor time buttons when clearing the active anchor.
+
 ## [1.0.1] - 2026-12-15
 
 ### Changed
