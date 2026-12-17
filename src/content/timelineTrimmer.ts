@@ -146,7 +146,7 @@ export class TimelineTrimmer {
             if (!this.selection) return
 
             if (this.activeAnchor === "start") {
-                this.activeAnchor = null
+                this.clearActiveAnchor()
             } else {
                 this.activeAnchor = "start"
                 this.seekVideoPreservingRange(this.selection.start)
@@ -159,7 +159,7 @@ export class TimelineTrimmer {
             if (!this.selection) return
 
             if (this.activeAnchor === "end") {
-                this.activeAnchor = null
+                this.clearActiveAnchor()
             } else {
                 this.activeAnchor = "end"
                 this.seekVideoPreservingRange(this.selection.end)
@@ -313,6 +313,15 @@ export class TimelineTrimmer {
         this.view.setAnchorTime("end", endFormatted.time, endFormatted.frame)
     }
 
+    private clearActiveAnchor(): void {
+        this.activeAnchor = null
+        if (document.activeElement === this.view.startTimeButton) {
+            this.view.startTimeButton.blur()
+        } else if (document.activeElement === this.view.endTimeButton) {
+            this.view.endTimeButton.blur()
+        }
+    }
+
     private applyAnchorTime(targetTime: number, threshold: number): number | null {
         if (!this.selection || !this.activeAnchor) return null
 
@@ -423,7 +432,7 @@ export class TimelineTrimmer {
             event.preventDefault()
             event.stopPropagation()
             if (this.activeAnchor) {
-                this.activeAnchor = null
+                this.clearActiveAnchor()
                 this.render()
             } else {
                 this.callbacks.onCancel?.()
@@ -441,7 +450,7 @@ export class TimelineTrimmer {
         if (event.key === "Enter" && !isInteractiveControl) {
             event.preventDefault()
             event.stopPropagation()
-            this.activeAnchor = null
+            this.clearActiveAnchor()
             this.render()
             return
         }
