@@ -2,9 +2,11 @@ import cancelIcon from "../../icons/cancel.svg"
 import scissorsIcon from "../../icons/scissors.svg"
 import deleteIcon from "../../icons/delete.svg"
 import editIcon from "../../icons/edit.svg"
+import repeatIcon from "../../icons/repeat.svg"
+import repeatOffIcon from "../../icons/repeat_off.svg"
 import saveIcon from "../../icons/save.svg"
 import { t } from "../i18n/index"
-import { createElement } from "../utils/dom"
+import { createElement, parseSvgElement } from "../utils/dom"
 import { WAKE_CONTROLS_EVENT } from "../utils/events"
 import { isAdShowing } from "../utils/youtube"
 import { getClipsTopOffset } from "./timelineMath"
@@ -19,6 +21,7 @@ export class PlayerOverlayView {
     readonly root: HTMLDivElement
     readonly videoClips: HTMLDivElement
     readonly button: HTMLButtonElement
+    readonly loopButton: HTMLButtonElement
     readonly editButton: HTMLButtonElement
     readonly deleteButton: HTMLButtonElement
     readonly rangeWrap: HTMLDivElement
@@ -67,6 +70,7 @@ export class PlayerOverlayView {
 
         const controls = this.createControlButtons()
         this.button = controls.button
+        this.loopButton = controls.loopButton
         this.editButton = controls.editButton
         this.deleteButton = controls.deleteButton
 
@@ -107,6 +111,7 @@ export class PlayerOverlayView {
 
     private createControlButtons(): {
         button: HTMLButtonElement
+        loopButton: HTMLButtonElement
         editButton: HTMLButtonElement
         deleteButton: HTMLButtonElement
     } {
@@ -116,6 +121,15 @@ export class PlayerOverlayView {
             type: "button",
             ariaLabel: t("createClipAria"),
             svgIcon: scissorsIcon
+        })
+        const loopButton = createElement("button", {
+            id: "carpe-loop-toggle",
+            className: "ytp-button",
+            type: "button",
+            hidden: true,
+            ariaLabel: t("loopClipAria"),
+            ariaPressed: "false",
+            svgIcon: repeatOffIcon
         })
         const editButton = createElement("button", {
             id: "carpe-edit-toggle",
@@ -133,7 +147,15 @@ export class PlayerOverlayView {
             ariaLabel: t("deleteClipAria"),
             svgIcon: deleteIcon
         })
-        return { button, editButton, deleteButton }
+        return { button, loopButton, editButton, deleteButton }
+    }
+
+    setLoopActive(active: boolean): void {
+        this.loopButton.setAttribute("aria-pressed", String(active))
+        const svg = parseSvgElement(active ? repeatIcon : repeatOffIcon)
+        if (svg) {
+            this.loopButton.replaceChildren(svg)
+        }
     }
 
     private createTimelineOverlay(): {
@@ -317,6 +339,7 @@ export class PlayerOverlayView {
             this.button,
             this.editButton,
             this.deleteButton,
+            this.loopButton,
             this.titleInput,
             this.saveButton,
             this.cancelButton
@@ -452,6 +475,7 @@ export class PlayerOverlayView {
                 this.button,
                 this.editButton,
                 this.deleteButton,
+                this.loopButton,
                 this.titleInput,
                 this.saveButton,
                 this.cancelButton
@@ -482,6 +506,7 @@ export class PlayerOverlayView {
         this.videoClips.remove()
         this.timeDisplay.remove()
         this.button.remove()
+        this.loopButton.remove()
         this.editButton.remove()
         this.deleteButton.remove()
         this.titleInput.remove()

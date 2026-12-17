@@ -616,3 +616,104 @@ test("ClipPlaybackController sticky clip model allows uninterrupted play-through
         media.restore()
     }
 })
+
+test("ClipPlaybackController loops active clip at end when loop is enabled", () => {
+    const media = createMockMedia({ currentTime: 10, paused: false })
+    const controller = new ClipPlaybackController(media.video, media.player)
+    controller.setLoopEnabled(true)
+
+    try {
+        controller.playClip({
+            id: "loop1",
+            videoId: "dQw4w9WgXcQ",
+            title: "Loop",
+            videoTitle: "V",
+            start: 10,
+            end: 20,
+            createdAt: 1,
+            updatedAt: 1
+        })
+
+        // Reach clip end -> seeks back to start without pausing or parking
+        media.rawVideo.currentTime = 20
+        media.emit("timeupdate")
+        assert.equal(media.getPauseCount(), 0)
+        assert.equal(media.rawVideo.currentTime, 10)
+        assert.equal(controller.isParkedAtEnd, false)
+        assert.equal(controller.clip?.id, "loop1")
+
+        // Seek completes and playback continues
+        media.emit("seeked")
+        assert.equal(controller.clip?.id, "loop1")
+        assert.equal(controller.isParkedAtEnd, false)
+    } finally {
+        controller.dispose()
+        media.restore()
+    }
+})
+
+test("ClipPlaybackController restarts from start when loop is enabled while parked at end", () => {
+    const media = createMockMedia({ currentTime: 10, paused: false })
+    const controller = new ClipPlaybackController(media.video, media.player)
+
+    try {
+        controller.playClip({
+            id: "parked-loop",
+            videoId: "dQw4w9WgXcQ",
+            title: "Parked",
+            videoTitle: "V",
+            start: 10,
+            end: 20,
+            createdAt: 1,
+            updatedAt: 1
+        })
+
+        media.rawVideo.currentTime = 20
+        media.emit("timeupdate")
+        assert.equal(media.getPauseCount(), 1)
+        assert.equal(controller.isParkedAtEnd, true)
+
+        // Enabling loop while parked seeks back to start and plays
+        controller.setLoopEnabled(true)
+        assert.equal(media.rawVideo.currentTime, 10)
+        assert.equal(media.rawVideo.paused, false)
+        assert.equal(controller.isParkedAtEnd, false)
+        assert.equal(controller.clip?.id, "parked-loop")
+    } finally {
+        controller.dispose()
+        media.restore()
+    }
+})
+
+test("ClipPlaybackController does not loop while boundary is suspended for editing", () => {
+    const media = createMockMedia({ currentTime: 12, paused: false })
+    const controller = new ClipPlaybackController(media.video, media.player, {
+        isBoundarySuspended: () => true,
+        getSuspendedBoundaryEnd: () => 20
+    })
+    controller.setLoopEnabled(true)
+
+    try {
+        controller.playClip({
+            id: "edit-loop",
+            videoId: "dQw4w9WgXcQ",
+            title: "Edit",
+            videoTitle: "V",
+            start: 10,
+            end: 20,
+            createdAt: 1,
+            updatedAt: 1
+        })
+
+        media.rawVideo.currentTime = 18
+        media.emit("timeupdate")
+        media.rawVideo.currentTime = 20
+        media.emit("timeupdate")
+
+        assert.equal(media.getPauseCount(), 1)
+        assert.equal(media.rawVideo.currentTime, 20)
+    } finally {
+        controller.dispose()
+        media.restore()
+    }
+})

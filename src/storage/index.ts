@@ -1,4 +1,5 @@
 export * from "./localStorage"
+export * from "./playbackSettings"
 export * from "./pendingPlayback"
 export * from "./tombstones"
 export * from "./syncEngine"

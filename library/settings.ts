@@ -4,6 +4,7 @@ import {
     calculateArchiveRemoveCount,
     exportClipsAsJson,
     exportClipsAsMarkdown,
+    getPlaybackSettings,
     getSyncedClipIds,
     getSyncSettings,
     getSyncStatus,
@@ -13,13 +14,15 @@ import {
     readClips,
     requestSyncArchive,
     requestSyncReconcile,
+    savePlaybackSettings,
     saveSyncSettings
 } from "../src/storage/index"
-import { SYNC_SETTINGS_KEY, SYNC_STATUS_KEY } from "../src/types"
+import { PLAYBACK_SETTINGS_KEY, SYNC_SETTINGS_KEY, SYNC_STATUS_KEY } from "../src/types"
 import { downloadFile, mountAppShell, readTextFile } from "./common"
 import { getImportErrorMessage, renderSettingsView, SettingsViewElements, showFeedback } from "./settingsView"
 
 // Settings Elements
+const loopToggleCheckbox = document.querySelector<HTMLInputElement>("#loop-toggle-checkbox")
 const syncToggleCheckbox = document.querySelector<HTMLInputElement>("#sync-toggle-checkbox")
 const settingsSyncBadge = document.querySelector<HTMLElement>("#settings-sync-badge")
 const statLocalCount = document.querySelector<HTMLElement>("#stat-local-count")
@@ -35,6 +38,7 @@ const importFileInput = document.querySelector<HTMLInputElement>("#import-file-i
 const feedbackBanner = document.querySelector<HTMLElement>("#settings-feedback")
 
 const viewElements: SettingsViewElements = {
+    loopToggleCheckbox,
     syncToggleCheckbox,
     settingsSyncBadge,
     statLocalCount,
@@ -54,10 +58,11 @@ let statsSeq = 0
 
 async function refreshStats(): Promise<void> {
     const seq = ++statsSeq
-    const [localClips, status, settings, syncedIds] = await Promise.all([
+    const [localClips, status, settings, playbackSettings, syncedIds] = await Promise.all([
         readClips(),
         getSyncStatus(),
         getSyncSettings(),
+        getPlaybackSettings(),
         getSyncedClipIds()
     ])
     if (seq !== statsSeq) return
@@ -72,6 +77,7 @@ async function refreshStats(): Promise<void> {
         (syncedCount >= ARCHIVE_VISIBLE_THRESHOLD || (status.state === "quota_exceeded" && syncedCount > 1))
 
     renderSettingsView(viewElements, {
+        loopClips: playbackSettings.loopClips,
         syncEnabled: settings.syncEnabled,
         localClipCount: localClips.length,
         syncedCount,
@@ -80,6 +86,21 @@ async function refreshStats(): Promise<void> {
         canArchive
     })
 }
+
+// Playback loop toggle listener
+loopToggleCheckbox?.addEventListener("change", async () => {
+    const enabled = loopToggleCheckbox.checked
+    loopToggleCheckbox.disabled = true
+    try {
+        await savePlaybackSettings({ loopClips: enabled })
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        showFeedback(feedbackBanner, message, "error")
+    } finally {
+        loopToggleCheckbox.disabled = false
+        await refreshStats()
+    }
+})
 
 // Sync toggle listener
 syncToggleCheckbox?.addEventListener("change", async () => {
@@ -201,7 +222,12 @@ importFileInput?.addEventListener("change", async () => {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "local") {
-        if (hasLocalClipChange(changes) || changes[SYNC_STATUS_KEY] || changes[SYNC_SETTINGS_KEY]) {
+        if (
+            hasLocalClipChange(changes) ||
+            changes[SYNC_STATUS_KEY] ||
+            changes[SYNC_SETTINGS_KEY] ||
+            changes[PLAYBACK_SETTINGS_KEY]
+        ) {
             void refreshStats()
         }
         return

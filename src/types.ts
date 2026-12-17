@@ -8,6 +8,11 @@ export const SYNC_SETTINGS_KEY = "ytClipSyncSettings"
 export const SYNC_TOMBSTONES_KEY = "ytClipTombstones"
 export const SYNC_RETRY_STATE_KEY = "ytClipSyncRetryAttempts"
 export const PENDING_PLAYBACK_KEY = "ytClipperPendingPlayback"
+export const PLAYBACK_SETTINGS_KEY = "ytClipPlaybackSettings"
+
+export interface PlaybackSettings {
+    loopClips: boolean
+}
 
 export interface SyncConfig {
     archiveCutoff?: number

@@ -346,5 +346,17 @@
   },
   "mdDefaultVideoTitle": {
     "message": "YouTube"
+  },
+  "loopClipAria": {
+    "message": "Etkin klibi döngüye al"
+  },
+  "playbackHeading": {
+    "message": "Oynatma"
+  },
+  "loopClipsLabel": {
+    "message": "Klipleri otomatik döngüye al"
+  },
+  "loopClipsSubtext": {
+    "message": "Etkin klip sona ulaştığında başlangıç noktasından yeniden oynat"
   }
 }

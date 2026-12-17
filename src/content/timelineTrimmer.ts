@@ -480,6 +480,7 @@ export class TimelineTrimmer {
         }
 
         this.view.button.hidden = hasSelection || hasActiveClip
+        this.view.loopButton.hidden = hasSelection || !hasActiveClip
         this.view.editButton.hidden = hasSelection || !hasActiveClip
         this.view.deleteButton.hidden = hasSelection || !hasActiveClip
 

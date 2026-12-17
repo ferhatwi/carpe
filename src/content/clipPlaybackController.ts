@@ -30,6 +30,7 @@ export class ClipPlaybackController {
     private isDisposed = false
     private callbacks: PlaybackControllerCallbacks
     private frameCallbackId: number | null = null
+    private loopEnabled = false
 
     constructor(video: HTMLVideoElement, player: HTMLElement, callbacks: PlaybackControllerCallbacks = {}) {
         this.video = video
@@ -50,6 +51,28 @@ export class ClipPlaybackController {
 
     get isParkedAtEnd(): boolean {
         return Boolean(this.activeClip && this.hasCompletedPlayback)
+    }
+
+    get isLoopEnabled(): boolean {
+        return this.loopEnabled
+    }
+
+    setLoopEnabled(enabled: boolean): void {
+        this.loopEnabled = enabled
+        if (
+            enabled &&
+            !this.isDisposed &&
+            this.activeClip &&
+            this.hasCompletedPlayback &&
+            !this.callbacks.isBoundarySuspended?.()
+        ) {
+            if (isAdShowing(this.player)) {
+                this.hasCompletedPlayback = false
+                this.transitionToWaitingForReady()
+                return
+            }
+            this.restartLoop()
+        }
     }
 
     playClip(clip: Clip | ActiveClip): void {
@@ -132,7 +155,23 @@ export class ClipPlaybackController {
         this.video.play()?.catch(() => {})
     }
 
+    private restartLoop(): void {
+        if (this.isDisposed || !this.activeClip) return
+        this.stopFrameLoop()
+        this.seekCorrectionCount = 0
+        this.hasCompletedPlayback = false
+        this.lastObservedTime = null
+        this.state = "seeking"
+        this.video.currentTime = this.activeClip.start
+        this.video.play()?.catch(() => {})
+        this.callbacks.onProgressUpdate?.()
+    }
+
     private finishPlaybackAtEnd(clipEnd: number): void {
+        if (this.loopEnabled) {
+            this.restartLoop()
+            return
+        }
         this.hasCompletedPlayback = true
         this.video.pause()
         const ended = this.video.ended

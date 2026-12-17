@@ -430,5 +430,21 @@
   "mdDefaultVideoTitle": {
     "message": "YouTube",
     "description": "Fallback video title used inside exported Markdown notes"
+  },
+  "loopClipAria": {
+    "message": "Loop active clip",
+    "description": "ARIA label for the in-player loop toggle button"
+  },
+  "playbackHeading": {
+    "message": "Playback",
+    "description": "Section heading for playback preferences on the Settings page"
+  },
+  "loopClipsLabel": {
+    "message": "Loop clips automatically",
+    "description": "Toggle label for looping active clips in the player"
+  },
+  "loopClipsSubtext": {
+    "message": "Replay the active clip from its start point when it reaches the end",
+    "description": "Helper text describing the clip loop toggle"
   }
 }

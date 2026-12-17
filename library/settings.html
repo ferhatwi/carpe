@@ -12,6 +12,25 @@
     <main>
       <h1 data-i18n="settingsHeading">Settings</h1>
       <div id="settings-feedback" class="settings-feedback" role="status" aria-live="polite" hidden></div>
+      <!-- Section: Playback -->
+      <section class="settings-section">
+        <div class="section-title-row">
+          <h2 data-i18n="playbackHeading">Playback</h2>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span id="loop-clips-label" class="setting-label" data-i18n="loopClipsLabel">Loop clips automatically</span>
+            <span class="setting-subtext" data-i18n="loopClipsSubtext">
+              Replay the active clip from its start point when it reaches the end
+            </span>
+          </div>
+          <label class="switch">
+            <input id="loop-toggle-checkbox" type="checkbox" aria-labelledby="loop-clips-label" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
       <!-- Section: Cloud Sync -->
       <section class="settings-section">
         <div class="section-title-row">

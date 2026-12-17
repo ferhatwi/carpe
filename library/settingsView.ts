@@ -61,6 +61,7 @@ export function getImportErrorMessage(err: unknown): string {
 }
 
 export interface SettingsViewElements {
+    loopToggleCheckbox: HTMLInputElement | null
     syncToggleCheckbox: HTMLInputElement | null
     settingsSyncBadge: HTMLElement | null
     statLocalCount: HTMLElement | null
@@ -72,6 +73,7 @@ export interface SettingsViewElements {
 }
 
 export interface SettingsViewState {
+    loopClips: boolean
     syncEnabled: boolean
     localClipCount: number
     syncedCount: number
@@ -82,6 +84,7 @@ export interface SettingsViewState {
 
 export function renderSettingsView(elements: SettingsViewElements, state: SettingsViewState): void {
     const {
+        loopToggleCheckbox,
         syncToggleCheckbox,
         settingsSyncBadge,
         statLocalCount,
@@ -91,7 +94,11 @@ export function renderSettingsView(elements: SettingsViewElements, state: Settin
         archiveBox,
         archiveSyncBtn
     } = elements
-    const { syncEnabled, localClipCount, syncedCount, status, removeCount, canArchive } = state
+    const { loopClips, syncEnabled, localClipCount, syncedCount, status, removeCount, canArchive } = state
+
+    if (loopToggleCheckbox) {
+        loopToggleCheckbox.checked = loopClips
+    }
 
     if (syncToggleCheckbox) {
         syncToggleCheckbox.checked = syncEnabled

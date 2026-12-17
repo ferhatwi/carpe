@@ -2,12 +2,14 @@ import { t } from "../i18n/index"
 import {
     deleteClip,
     getClip,
+    getPlaybackSettings,
     hasLocalClipChange,
     hasSyncClipChange,
     requestTabPendingPlayback,
+    savePlaybackSettings,
     upsertClip
 } from "../storage/index"
-import { type ActiveClip, type Clip, LOCAL_CLIP_PREFIX, SYNC_SETTINGS_KEY } from "../types"
+import { type ActiveClip, type Clip, LOCAL_CLIP_PREFIX, PLAYBACK_SETTINGS_KEY, SYNC_SETTINGS_KEY } from "../types"
 import { isContextInvalidatedError, isExtensionContextValid } from "../utils/extension"
 import { getTimelineRange, isAdShowing } from "../utils/youtube"
 import { buildClipRecord, getSaveSuccessToast, handleSyncQuotaExceededToast } from "./clipOperations"
@@ -32,6 +34,7 @@ export class VideoSession {
     private editingClipId: string | null = null
     private isSaving = false
     private isMutatingClip = false
+    private isTogglingLoop = false
     private isDisposed = false
     private lastAdState: boolean | null = null
 
@@ -90,6 +93,7 @@ export class VideoSession {
         this.bindUiEvents()
         if (isExtensionContextValid()) {
             chrome.storage.onChanged.addListener(this.onStorageChanged)
+            void this.loadPlaybackSettings().catch((err) => this.handleContextError(err))
             void this.loadVideoClips().catch((err) => this.handleContextError(err))
             void this.initPlayback().catch((err) => this.handleContextError(err))
         }
@@ -139,6 +143,7 @@ export class VideoSession {
         this.lastAdState = adShowing
         const display = adShowing ? "none" : ""
         this.view.button.style.display = display
+        this.view.loopButton.style.display = display
         this.view.editButton.style.display = display
         this.view.deleteButton.style.display = display
 
@@ -160,10 +165,39 @@ export class VideoSession {
 
     private bindUiEvents(): void {
         this.view.button.onclick = () => this.onToggleCreateClip()
+        this.view.loopButton.onclick = () => void this.onToggleLoop()
         this.view.editButton.onclick = () => void this.onEditActiveClip()
         this.view.deleteButton.onclick = () => void this.onDeleteActiveClip()
         this.view.saveButton.onclick = () => void this.saveCurrentClip()
         this.view.cancelButton.onclick = () => this.cancelEditingClip()
+    }
+
+    private applyLoopEnabled(enabled: boolean): void {
+        this.playback.setLoopEnabled(enabled)
+        this.view.setLoopActive(enabled)
+    }
+
+    private async loadPlaybackSettings(): Promise<void> {
+        const settings = await getPlaybackSettings()
+        if (this.isDisposed) return
+        this.applyLoopEnabled(settings.loopClips)
+    }
+
+    private async onToggleLoop(): Promise<void> {
+        if (!this.ensureActiveContext() || this.isTogglingLoop) return
+        const nextEnabled = !this.playback.isLoopEnabled
+        this.isTogglingLoop = true
+        this.view.loopButton.disabled = true
+        this.applyLoopEnabled(nextEnabled)
+        try {
+            await savePlaybackSettings({ loopClips: nextEnabled })
+        } catch (err) {
+            this.applyLoopEnabled(!nextEnabled)
+            this.handleContextError(err)
+        } finally {
+            this.view.loopButton.disabled = false
+            this.isTogglingLoop = false
+        }
     }
 
     private onToggleCreateClip(): void {
@@ -439,6 +473,9 @@ export class VideoSession {
 
             if (changes[SYNC_SETTINGS_KEY] && !this.isMutatingClip) {
                 void this.loadVideoClips().catch((err) => this.handleContextError(err))
+            }
+            if (changes[PLAYBACK_SETTINGS_KEY] && !this.isTogglingLoop) {
+                void this.loadPlaybackSettings().catch((err) => this.handleContextError(err))
             }
             return
         }
